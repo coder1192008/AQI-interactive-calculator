@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AQI Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #e0e0e0;
+            --accent: #00bcd4;
+            --error: #ff5252;
+        }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            animation: fadeIn 1s ease-in;
+        }
+        h1 {
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        form {
+            background-color: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 500px;
+            animation: slideUp 0.8s ease-out;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 6px;
+            background-color: #2c2c2c;
+            color: var(--text);
+        }
+        input[type="submit"] {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        input[type="submit"]:hover {
+            background-color: #0097a7;
+        }
+        .result {
+            margin-top: 30px;
+            background-color: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 1s ease-in;
+        }
+        .error {
+            color: var(--error);
+            font-weight: bold;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <h1>🌫️ AQI Calculator</h1>
+    <form method="POST">
+        <label>PM2.5 (µg/m³):</label><input type="number" name="PM2.5" min="0" max="500" step="0.1" required>
+        <label>PM10 (µg/m³):</label><input type="number" name="PM10" min="0" max="1000" step="0.1" required>
+        <label>NO₂ (µg/m³):</label><input type="number" name="NO2" min="0" max="1000" step="0.1" required>
+        <label>SO₂ (µg/m³):</label><input type="number" name="SO2" min="0" max="10000" step="0.1" required>
+        <label>CO (ppm):</label><input type="number" name="CO" min="0" max="50" step="0.1" required>
+        <label>O₃ (µg/m³):</label><input type="number" name="O3" min="0" max="1000" step="0.1" required>
+        <input type="submit" value="Calculate AQI">
+    </form>
+
+    {% if data %}
+        <div class="result">
+            {% if data.error %}
+                <p class="error">{{ data.error }}</p>
+            {% else %}
+                <h2>Results</h2>
+                <p><strong>Dominant Pollutant:</strong> {{ data.dominant_pollutant }}</p>
+                <p><strong>Overall AQI:</strong> {{ data.overall_aqi }}</p>
+                <p><strong>Category:</strong> {{ data.category }}</p>
+                <p><strong>Health Message:</strong> {{ data.health_message }}</p>
+                <p><strong>Improvement Tip:</strong> {{ data.improvement_tip }}</p>
+                <p><strong>ML Predicted AQI:</strong> {{ data.ml_predicted_aqi }}</p>
+                <p><strong>R² Score:</strong> {{ data.r2_score }}</p>
+                <p><strong>MAE Score:</strong> {{ data.mae_score }}</p>
+                <h3>Individual AQI Values</h3>
+                <ul>
+                    {% for pollutant, value in data.individual_aqi.items() %}
+                        <li>{{ pollutant }}: {{ value }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    {% endif %}
+</body>
+</html>
